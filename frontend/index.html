@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini Jira Dashboard</title>
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div>
+        <p class="eyebrow">Mini Jira</p>
+        <h1>Track issues, projects, and team members</h1>
+      </div>
+      <p class="subtext">Create projects, assign issues, organize task categories, and manage team roles from a single dashboard.</p>
+    </header>
+
+    <main class="app-main">
+      <section class="panel" id="login-panel">
+        <div class="panel-header">
+          <div>
+            <p class="panel-label">Welcome back</p>
+            <h2>Sign in to continue</h2>
+          </div>
+        </div>
+
+        <form id="login-form" class="form-grid">
+          <label>
+            Username
+            <input type="text" id="username" name="username" autocomplete="username" placeholder="admin" required />
+          </label>
+          <label>
+            Password
+            <input type="password" id="password" name="password" autocomplete="current-password" placeholder="password" required />
+          </label>
+          <button type="submit" class="btn btn-primary">Login</button>
+        </form>
+
+        <div class="hint-box">Try <strong>admin</strong> / <strong>password</strong>.</div>
+        <p id="login-message" class="form-message"></p>
+      </section>
+
+      <section class="panel hidden" id="dashboard-panel">
+        <div class="panel-header space-between">
+          <div>
+            <p class="panel-label">Dashboard</p>
+            <h2>Team workspace</h2>
+          </div>
+          <div class="header-actions">
+            <button id="logout-button" class="btn btn-secondary">Logout</button>
+          </div>
+        </div>
+
+        <div class="user-banner hidden" id="user-banner">
+          Signed in as <strong id="current-user"></strong> (<span id="current-role"></span>)
+        </div>
+
+        <div class="tab-nav" id="tab-nav">
+          <button type="button" class="tab-button active" data-panel="tasks-section">Tasks</button>
+          <button type="button" class="tab-button" data-panel="issues-section">Issues</button>
+          <button type="button" class="tab-button" data-panel="projects-section">Projects</button>
+          <button type="button" class="tab-button admin-only hidden" data-panel="users-section">Users</button>
+        </div>
+
+        <div class="dashboard-section" id="tasks-section">
+          <div class="panel-header space-between">
+            <div>
+              <p class="panel-label">Tasks</p>
+              <h2>Personal task board</h2>
+            </div>
+          </div>
+
+          <form id="task-form" class="form-grid task-form">
+            <label>
+              Title
+              <input type="text" id="task-title" name="title" placeholder="Task title" required />
+            </label>
+            <label>
+              Description
+              <textarea id="task-description" name="description" rows="4" placeholder="Task description" required></textarea>
+            </label>
+            <label>
+              Category
+              <select id="task-category" required>
+                <option value="FEATURE">Feature</option>
+                <option value="BUG">Bug</option>
+                <option value="CHORE">Chore</option>
+                <option value="RESEARCH">Research</option>
+                <option value="OTHER">Other</option>
+              </select>
+            </label>
+            <label>
+              Priority
+              <select id="task-priority" required>
+                <option value="LOW">Low</option>
+                <option value="MEDIUM" selected>Medium</option>
+                <option value="HIGH">High</option>
+              </select>
+            </label>
+            <label>
+              Due date
+              <input type="date" id="task-due-date" />
+            </label>
+            <label>
+              Status
+              <select id="task-status" required>
+                <option value="TODO">To Do</option>
+                <option value="IN_PROGRESS">In Progress</option>
+                <option value="DONE">Done</option>
+              </select>
+            </label>
+            <div class="task-form-actions">
+              <button type="submit" class="btn btn-primary" id="task-submit-button">Add Task</button>
+              <button type="button" class="btn btn-secondary btn-cancel hidden" id="task-cancel-button">Cancel</button>
+            </div>
+          </form>
+
+          <div class="task-toolbar">
+            <div class="task-summary" id="task-summary">No tasks loaded yet.</div>
+            <div class="task-controls">
+              <input id="task-search" type="search" placeholder="Search tasks..." />
+              <select id="task-filter-status" aria-label="Filter tasks by status">
+                <option value="all">All</option>
+                <option value="TODO">To Do</option>
+                <option value="IN_PROGRESS">In Progress</option>
+                <option value="DONE">Done</option>
+              </select>
+              <select id="task-sort" aria-label="Sort tasks">
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+                <option value="title">Title</option>
+                <option value="priority">Priority</option>
+              </select>
+            </div>
+          </div>
+
+          <p id="task-message" class="form-message"></p>
+
+          <div class="table-card">
+            <table id="task-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Title</th>
+                  <th>Status</th>
+                  <th>Priority</th>
+                  <th>Category</th>
+                  <th>Due</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="dashboard-section hidden" id="issues-section">
+          <div class="panel-header space-between">
+            <div>
+              <p class="panel-label">Issues</p>
+              <h2>Create and assign work</h2>
+            </div>
+          </div>
+
+          <form id="issue-form" class="form-grid task-form">
+            <label>
+              Title
+              <input type="text" id="issue-title" name="title" placeholder="Issue title" required />
+            </label>
+            <label>
+              Description
+              <textarea id="issue-description" name="description" rows="4" placeholder="Issue description" required></textarea>
+            </label>
+            <label>
+              Project
+              <select id="issue-project" required></select>
+            </label>
+            <label>
+              Assignee
+              <select id="issue-assignee" required></select>
+            </label>
+            <label>
+              Priority
+              <select id="issue-priority" required>
+                <option value="LOW">Low</option>
+                <option value="MEDIUM" selected>Medium</option>
+                <option value="HIGH">High</option>
+              </select>
+            </label>
+            <label>
+              Status
+              <select id="issue-status" required>
+                <option value="TODO">To Do</option>
+                <option value="IN_PROGRESS">In Progress</option>
+                <option value="DONE">Done</option>
+              </select>
+            </label>
+            <label>
+              Due date
+              <input type="date" id="issue-due-date" />
+            </label>
+            <div class="task-form-actions">
+              <button type="submit" class="btn btn-primary" id="issue-submit-button">Create Issue</button>
+              <button type="button" class="btn btn-secondary btn-cancel hidden" id="issue-cancel-button">Cancel</button>
+            </div>
+          </form>
+
+          <div class="task-toolbar">
+            <div class="task-summary" id="issue-summary">No issues loaded yet.</div>
+            <div class="task-controls">
+              <input id="issue-search" type="search" placeholder="Search issues..." />
+              <select id="issue-filter-status" aria-label="Filter issues by status">
+                <option value="all">All</option>
+                <option value="TODO">To Do</option>
+                <option value="IN_PROGRESS">In Progress</option>
+                <option value="DONE">Done</option>
+              </select>
+              <select id="issue-filter-priority" aria-label="Filter issues by priority">
+                <option value="all">All priorities</option>
+                <option value="LOW">Low</option>
+                <option value="MEDIUM">Medium</option>
+                <option value="HIGH">High</option>
+              </select>
+            </div>
+          </div>
+
+          <p id="issue-message" class="form-message"></p>
+
+          <div class="table-card">
+            <table id="issue-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Title</th>
+                  <th>Status</th>
+                  <th>Priority</th>
+                  <th>Project</th>
+                  <th>Assignee</th>
+                  <th>Due</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="dashboard-section hidden" id="projects-section">
+          <div class="panel-header space-between">
+            <div>
+              <p class="panel-label">Projects</p>
+              <h2>Create project boards</h2>
+            </div>
+          </div>
+
+          <form id="project-form" class="form-grid task-form">
+            <label>
+              Project name
+              <input type="text" id="project-name" name="name" placeholder="Project name" required />
+            </label>
+            <label>
+              Description
+              <textarea id="project-description" name="description" rows="4" placeholder="Project description"></textarea>
+            </label>
+            <div class="task-form-actions">
+              <button type="submit" class="btn btn-primary">Create Project</button>
+            </div>
+          </form>
+
+          <p id="project-message" class="form-message"></p>
+
+          <div class="table-card">
+            <table id="project-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Name</th>
+                  <th>Description</th>
+                  <th>Created</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="dashboard-section hidden admin-only" id="users-section">
+          <div class="panel-header space-between">
+            <div>
+              <p class="panel-label">Team Members</p>
+              <h2>Manage users and roles</h2>
+            </div>
+          </div>
+
+          <form id="user-form" class="form-grid task-form">
+            <label>
+              Username
+              <input type="text" id="user-username" name="username" placeholder="New username" required />
+            </label>
+            <label>
+              Password
+              <input type="password" id="user-password" name="password" placeholder="New password" required />
+            </label>
+            <label>
+              Role
+              <select id="user-role" required>
+                <option value="USER">User</option>
+                <option value="ADMIN">Admin</option>
+              </select>
+            </label>
+            <div class="task-form-actions">
+              <button type="submit" class="btn btn-primary">Add User</button>
+            </div>
+          </form>
+
+          <p id="user-message" class="form-message"></p>
+
+          <div class="table-card">
+            <table id="user-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Username</th>
+                  <th>Role</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="./js/main.js"></script>
+</body>
+</html>

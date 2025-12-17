@@ -1,0 +1,48 @@
+# Java / Maven
+backend/target/
+*.class
+*.jar
+*.war
+*.ear
+
+# Spring Boot
+backend/src/main/resources/application-local.properties
+backend/src/main/resources/application-prod.properties
+
+# Node / frontend
+frontend/node_modules/
+frontend/dist/
+frontend/build/
+frontend/.vite/
+frontend/.parcel-cache/
+frontend/npm-debug.log*
+frontend/yarn-debug.log*
+frontend/yarn-error.log*
+
+# Environment files
+.env
+.env.*
+*.local
+
+# Logs
+*.log
+logs/
+
+# IDE / editor
+.vscode/
+.idea/
+*.iml
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Python cache (if any)
+__pycache__/
+*.pyc
+
+# Deployment artifacts
+.azure/*.log
+.azure/*.tmp
